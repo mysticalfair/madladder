@@ -71,10 +71,10 @@ function submit() {
   store.set('stats', addResult(store.get('stats', NO_STATS), day, result === 'won'));
   busy = true;
   animate($('board'), result === 'won' ? 'wobble' : 'shake');
-  setTimeout(() => { busy = false; showResult(); }, 850);
+  setTimeout(() => { busy = false; showResult(); if (result === 'won') confetti(); }, 850);
 }
 
-for (const line of ['qwertyuiop', 'asdfghjkl', '>zxcvbnm<']) {
+for (const line of ['qwertyuiop', 'asdfghjkl', '<zxcvbnm>']) {
   const div = $('keys').appendChild(document.createElement('div'));
   for (const c of line) {
     const key = { '>': 'enter', '<': 'delete' }[c] ?? c;
@@ -116,6 +116,48 @@ function showResult() {
   $('result-more').hidden = !won;
   $('result').showModal();
   $('result').focus();
+}
+function confetti() {
+  const canvas = $('confetti');
+  if (!canvas.showPopover || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  canvas.showPopover(); // a popover, so it can fall in front of the popup
+  const scale = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+  const colors = ['#4F6F4C', '#8FB573', '#F2C14E', '#E58A5B', '#F8FBF1'];
+  const box = $('result').getBoundingClientRect();
+  const bits = Array.from({ length: 80 }, (_, i) => {
+    const side = i % 2 ? 1 : -1;
+    return { x: w / 2 + side * box.width * 0.4, y: box.top + 20, vx: side * (Math.random() * 260 - 60), vy: -220 - Math.random() * 380,
+      size: 6 + Math.random() * 5, turn: Math.random() * 6, spin: Math.random() * 10 - 5, color: colors[i % colors.length] };
+  });
+  const LIFE = 2600;
+  let first, last;
+  requestAnimationFrame(function frame(now) {
+    first ??= now;
+    const dt = Math.min((now - (last ?? now)) / 1000, 0.05), age = now - first;
+    last = now;
+    if (age >= LIFE) return canvas.hidePopover();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = Math.min(1, (LIFE - age) / 600);
+    for (const b of bits) {
+      b.vy += 620 * dt;
+      b.vx *= 1 - 0.8 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.turn += b.spin * dt;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.turn);
+      ctx.scale(1, Math.cos(b.turn * 1.7)); // flutter
+      ctx.fillStyle = b.color;
+      ctx.fillRect(-b.size / 2, -b.size / 3, b.size, b.size / 1.5);
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  });
 }
 function showStats() {
   const s = store.get('stats', NO_STATS);
