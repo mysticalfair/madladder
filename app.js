@@ -13,6 +13,13 @@ let steps = saved?.day === day ? saved.steps : [];
 let typing = '', message = '', busy = false;
 const state = () => outcome(steps, end);
 
+// Anonymous counts for the owner: never the words typed. Ad blockers may stop
+// the counter from loading, so give up quietly after ten seconds.
+function count(event, title, tries = 20) {
+  if (window.goatcounter?.count) window.goatcounter.count({ path: event, title, event: true });
+  else if (tries) setTimeout(() => count(event, title, tries - 1), 500);
+}
+
 // ---- drawing ----
 function fillRow(row, word) {
   row.replaceChildren(...[0, 1, 2, 3].map((i) => {
@@ -67,7 +74,12 @@ function submit() {
   store.set('game', { day, steps });
   draw();
   const result = state();
+  if (steps.length === 1) count('started', 'Entered a first word');
   if (result === 'playing') return;
+  if (result === 'won') {
+    count('solved', 'Solved');
+    count(`solved-in-${steps.length}`, `Solved in ${steps.length}`);
+  } else count('out-of-steps', 'Out of steps');
   store.set('stats', addResult(store.get('stats', NO_STATS), day, result === 'won'));
   busy = true;
   animate($('board'), result === 'won' ? 'wobble' : 'shake');
@@ -177,6 +189,10 @@ for (const d of document.querySelectorAll('dialog')) {
 }
 
 $('share').onclick = async () => {
+  if (store.get('shared', 0) !== day) {
+    store.set('shared', day);
+    count('shared', 'Tapped Share');
+  }
   const text = `MadLadder ${day}\nSolved in ${steps.length} of ${MAX_STEPS} 🪜`;
   const url = document.documentElement.dataset.noLink === undefined ? location.origin + location.pathname : '';
   const full = url ? `${text}\n${url}` : text;

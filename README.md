@@ -9,6 +9,10 @@ A daily word ladder. Turn the top word into the bottom word by changing one lett
 - The player's own calendar date picks the ladder, so a new one appears at local midnight. Number 1 was 27 December 2026, and there are 1,500 before the list repeats.
 - Progress and stats are kept in the browser. Someone who clears their data or uses a private window can play the day again.
 
+## Visitor counts
+
+[GoatCounter](https://www.goatcounter.com) counts visits and these events, without cookies: `started`, `solved`, `solved-in-4` to `solved-in-8`, `out-of-steps` and `shared`. The words people type are not sent. To use your own account, change the address in the last script tag of `index.html`.
+
 ## Files
 
 | File | What it does |
