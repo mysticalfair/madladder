@@ -7,11 +7,12 @@ A daily word ladder. Turn the top word into the bottom word by changing one lett
 - Plain HTML, CSS and JavaScript, with no build step and no server.
 - The best route is always 4 or 5 steps, both through everyday words and through the full dictionary.
 - The player's own calendar date picks the ladder, so a new one appears at local midnight. Number 1 was 27 December 2026, and there are 1,500 before the list repeats.
+- Anyone who solves a ladder in more than the best number of steps can try again. Only the first try counts for stats and sharing. The best is counted in everyday words, so a rare word can beat it.
 - Progress and stats are kept in the browser. Someone who clears their data or uses a private window can play the day again.
 
 ## Visitor counts
 
-[GoatCounter](https://www.goatcounter.com) counts visits and these events, without cookies: `started`, `solved`, `solved-in-4` to `solved-in-8`, `out-of-steps` and `shared`. The words people type are not sent. To use your own account, change the address in the last script tag of `index.html`.
+[GoatCounter](https://www.goatcounter.com) counts visits and these events, without cookies: `started`, `solved`, `solved-in-4` to `solved-in-8`, `out-of-steps`, `try-again` and `shared`. The words people type are not sent. To use your own account, change the address in the last script tag of `index.html`.
 
 ## Files
 
@@ -21,7 +22,8 @@ A daily word ladder. Turn the top word into the bottom word by changing one lett
 | `game.js` | The rules, with no page code |
 | `data/words.js` | Every accepted word |
 | `data/puzzles.js` | One start and end word per day |
-| `scripts/build-puzzles.mjs` | Makes both data files |
+| `data/solutions.js` | A best route for each day, in everyday words |
+| `scripts/build-puzzles.mjs` | Makes the data files |
 
 ## Working on it
 

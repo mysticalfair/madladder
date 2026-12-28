@@ -47,7 +47,7 @@
       <button id="play" class="big">Play</button>
     </div>
     <div id="play-foot">
-      <p id="status" role="status"></p>
+      <p id="status-line"><span id="status" role="status"></span> <button id="see-result" hidden>See result</button></p>
       <p id="hint">Type a word and press Enter</p>
       <div id="keys"></div>
     </div>
@@ -57,10 +57,11 @@
 <dialog id="result" tabindex="-1" aria-labelledby="result-title">
   <button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <h2 id="result-title"></h2>
-  <div id="result-more">
-    <p>Next ladder in <span class="countdown"></span></p>
-    <button id="share" class="big">Share</button>
-  </div>
+  <p id="result-note"></p>
+  <div id="solution" class="ladder" role="img"></div>
+  <button id="again" class="big">Try again</button>
+  <button id="share" class="big">Share</button>
+  <p class="next">Next ladder in <span class="countdown"></span></p>
 </dialog>
 
 <dialog id="stats" tabindex="-1" aria-labelledby="stats-title">

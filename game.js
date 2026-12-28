@@ -1,10 +1,12 @@
 // Pure game rules: no page, no storage. Used by app.js and the tests.
 import { words } from './data/words.js';
 import { puzzles } from './data/puzzles.js';
+import { solutions } from './data/solutions.js';
 
 export const MAX_STEPS = 8;
 const FIRST_DAY = Date.UTC(2026, 11, 27); // ladder number 1
 const COUNT = puzzles.length / 8;
+const between = solutions.split(',');
 const valid = new Set(words.match(/.{4}/g));
 
 /** Ladder number for the player's own calendar date. */
@@ -13,8 +15,11 @@ export function dayNumber(date = new Date()) {
 }
 
 export function puzzleFor(day) {
-  const i = ((((day - 1) % COUNT) + COUNT) % COUNT) * 8;
-  return { start: puzzles.slice(i, i + 4), end: puzzles.slice(i + 4, i + 8) };
+  const n = (((day - 1) % COUNT) + COUNT) % COUNT;
+  const start = puzzles.slice(n * 8, n * 8 + 4), end = puzzles.slice(n * 8 + 4, n * 8 + 8);
+  // solution: a shortest route through everyday words. A rare word can beat it.
+  const solution = [start, ...between[n].match(/.{4}/g), end];
+  return { start, end, solution, best: solution.length - 1 };
 }
 
 export const isWord = (w) => valid.has(w);

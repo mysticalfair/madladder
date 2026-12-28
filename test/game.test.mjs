@@ -24,6 +24,14 @@ test('every ladder takes 4 or 5 steps at best', () => {
     assert.ok(n === 4 || n === 5, `day ${day}: ${start} > ${end} takes ${n}`);
   }
 });
+test('every solution is a valid best route', () => {
+  for (let day = 1; day <= puzzles.length / 8; day++) {
+    const { start, end, solution, best } = puzzleFor(day);
+    assert.ok(best === 4 || best === 5);
+    assert.deepEqual([solution[0], solution.at(-1), solution.length], [start, end, best + 1]);
+    for (let i = 1; i <= best; i++) assert.equal(problemWith(solution[i], solution[i - 1]), '', `day ${day}: ${solution}`);
+  }
+});
 test('no ladder comes up twice', () => {
   const p = puzzles.match(/.{8}/g);
   assert.equal(new Set(p).size, p.length);

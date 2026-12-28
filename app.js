@@ -7,17 +7,27 @@ const store = {
 };
 
 const day = dayNumber();
-const { start, end } = puzzleFor(day);
+const { start, end, solution, best } = puzzleFor(day);
 const saved = store.get('game', null);
-let steps = saved?.day === day ? saved.steps : [];
+const today = saved?.day === day ? saved : { steps: [] };
+let first = today.steps; // the try that counts for stats and sharing
+let retry = today.retry ?? null; // the latest try after solving it once, just for fun
+let steps = retry ?? first; // the one on the ladder
 let typing = '', message = '', busy = false;
 const state = () => outcome(steps, end);
+const save = () => store.set('game', { day, steps: first, retry });
 
 // Anonymous counts for the owner: never the words typed. Ad blockers may stop
 // the counter from loading, so give up quietly after ten seconds.
 function count(event, title, tries = 20) {
   if (window.goatcounter?.count) window.goatcounter.count({ path: event, title, event: true });
   else if (tries) setTimeout(() => count(event, title, tries - 1), 500);
+}
+
+function countOnceToday(event, title) {
+  if (store.get(event, 0) === day) return;
+  store.set(event, day);
+  count(event, title);
 }
 
 // ---- drawing ----
@@ -43,8 +53,9 @@ function draw() {
     if (current) row.setAttribute('aria-current', 'step'); else row.removeAttribute('aria-current');
   });
   const left = MAX_STEPS - steps.length;
-  $('status').textContent = playing ? message || `${left} ${left === 1 ? 'step' : 'steps'} left` : `Next ladder in ${countdown()}`;
+  $('status').textContent = playing ? message || `${left} ${left === 1 ? 'step' : 'steps'} left${retry ? `. Best is ${best}.` : ''}` : `Next ladder in ${countdown()}`;
   document.body.classList.toggle('done', !playing);
+  $('see-result').hidden = playing || busy;
 }
 
 function animate(el, name) {
@@ -71,9 +82,19 @@ function submit() {
   }
   steps = [...steps, typing];
   typing = '';
-  store.set('game', { day, steps });
-  draw();
+  if (retry) retry = steps; else first = steps;
+  save();
   const result = state();
+  if (!retry) record(result);
+  if (result === 'playing') return draw();
+  busy = true;
+  draw();
+  animate($('board'), result === 'won' ? 'wobble' : 'shake');
+  setTimeout(() => { busy = false; draw(); showResult(); if (result === 'won') confetti(); }, 850);
+}
+
+/** Stats and counts, for the first try only. */
+function record(result) {
   if (steps.length === 1) count('started', 'Entered a first word');
   if (result === 'playing') return;
   if (result === 'won') {
@@ -81,9 +102,15 @@ function submit() {
     count(`solved-in-${steps.length}`, `Solved in ${steps.length}`);
   } else count('out-of-steps', 'Out of steps');
   store.set('stats', addResult(store.get('stats', NO_STATS), day, result === 'won'));
-  busy = true;
-  animate($('board'), result === 'won' ? 'wobble' : 'shake');
-  setTimeout(() => { busy = false; showResult(); if (result === 'won') confetti(); }, 850);
+}
+
+function tryAgain() {
+  countOnceToday('try-again', 'Tapped Try again');
+  retry = steps = [];
+  typing = message = '';
+  save();
+  $('result').close();
+  draw();
 }
 
 for (const line of ['qwertyuiop', 'asdfghjkl', '<zxcvbnm>']) {
@@ -117,15 +144,31 @@ for (const w of ['mild', 'mile', 'male']) {
   row.className = 'filled';
   fillRow(row, w);
 }
+solution.forEach((w, i) => {
+  const row = $('solution').appendChild(document.createElement('div'));
+  row.className = i === 0 || i === best ? 'filled end' : 'filled';
+  fillRow(row, w);
+});
+$('solution').ariaLabel = solution.join(', then ').toUpperCase().replaceAll(', THEN ', ', then ');
 $('help-button').onclick = () => showHelp($('help').hidden);
 $('play').onclick = () => { showHelp(false); $('play').blur(); };
 
 // ---- popups ----
 function showResult() {
-  const won = state() === 'won';
-  $('result').className = won ? 'pop' : 'pop lost';
-  $('result-title').textContent = won ? `Solved in ${steps.length}` : 'Try again tomorrow';
-  $('result-more').hidden = !won;
+  const won = state() === 'won', lost = !won && !retry, n = steps.length;
+  let title = `Solved in ${n}`, note = `It can be done in ${best}.\nWant to try again?`;
+  if (lost) [title, note] = ['Try again tomorrow', `Here’s how to do it in ${best}`];
+  else if (!won) [title, note] = ['Out of steps', `The best is ${best}. Want to try again?`];
+  else if (n < best) note = 'You beat our best!';
+  // No ladder can be done in 3. In 5, a rare word might still find a 4.
+  else if (n === best) note = n === 4 ? 'That’s the fewest steps possible' : 'You matched our best!';
+  $('result').className = lost ? 'pop lost' : 'pop';
+  $('result-title').textContent = title;
+  $('result-note').textContent = note;
+  $('solution').hidden = !lost;
+  $('again').hidden = lost || (won && n <= best);
+  $('share').hidden = lost;
+  $('share').textContent = shareLabel();
   $('result').showModal();
   $('result').focus();
 }
@@ -171,6 +214,10 @@ function confetti() {
     requestAnimationFrame(frame);
   });
 }
+const shareLabel = () => (retry ? 'Share first try' : 'Share');
+$('again').onclick = tryAgain;
+$('see-result').onclick = showResult;
+
 function showStats() {
   const s = store.get('stats', NO_STATS);
   const facts = [['Played', s.played], ['Won', `${s.played ? Math.round((100 * s.won) / s.played) : 0}%`], ['Streak', currentStreak(s, day)], ['Best', s.best]];
@@ -189,11 +236,8 @@ for (const d of document.querySelectorAll('dialog')) {
 }
 
 $('share').onclick = async () => {
-  if (store.get('shared', 0) !== day) {
-    store.set('shared', day);
-    count('shared', 'Tapped Share');
-  }
-  const text = `MadLadder ${day}\nSolved in ${steps.length} of ${MAX_STEPS} 🪜`;
+  countOnceToday('shared', 'Tapped Share');
+  const text = `MadLadder ${day}\nSolved in ${first.length} of ${MAX_STEPS} 🪜`;
   const url = document.documentElement.dataset.noLink === undefined ? location.origin + location.pathname : '';
   const full = url ? `${text}\n${url}` : text;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
@@ -202,7 +246,7 @@ $('share').onclick = async () => {
   let label = 'Copied';
   try { await navigator.clipboard.writeText(full); } catch { label = 'Couldn’t copy'; }
   $('share').textContent = label;
-  setTimeout(() => { $('share').textContent = 'Share'; }, 1800);
+  setTimeout(() => { $('share').textContent = shareLabel(); }, 1800);
 };
 
 // ---- the clock ----
@@ -221,7 +265,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tick
 addEventListener('storage', (e) => { // the same game in another tab
   if (e.key !== 'madladder.game') return;
   const game = store.get('game', null);
-  if (game?.day === day && game.steps.length > steps.length) { steps = game.steps; typing = ''; draw(); }
+  if (game?.day !== day) return;
+  first = game.steps;
+  retry = game.retry ?? null;
+  steps = retry ?? first;
+  typing = message = '';
+  if (state() === 'playing') $('result').close();
+  draw();
 });
 
 // ---- scenery: [distance from the ladder, height, half-width, dark] ----

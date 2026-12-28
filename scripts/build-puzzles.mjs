@@ -1,5 +1,5 @@
-// Writes data/words.js (every word a player may enter) and data/puzzles.js
-// (one start/end pair per day). Output is the same on every run.
+// Writes data/words.js (every word a player may enter), data/puzzles.js (one
+// start/end pair per day) and data/solutions.js (a best route for each pair). Output is the same on every run.
 //
 // A pair is kept only if its shortest route is 4 or 5 steps twice over:
 // through everyday words, and through the full dictionary.
@@ -74,9 +74,29 @@ while (out.length < DAYS) {
   pairs[k].forEach((w) => lastUsed.set(w, day));
 }
 
+// The shortest route through everyday words, by way of the commonest ones.
+const rank = (w) => (common10.has(w) ? 0 : common20.has(w) ? 1 : 3);
+const common10 = level(10), common20 = level(20);
+function solve(from, to) {
+  const left = distances(gEveryday, to);
+  let routes = [{ path: [from], cost: 0 }];
+  for (let n = left.get(from); n > 0; n--) {
+    const best = new Map();
+    for (const { path, cost } of routes) for (const w of gEveryday.get(path.at(-1))) {
+      if (left.get(w) !== n - 1) continue;
+      const c = cost + rank(w);
+      if (!best.has(w) || c < best.get(w).cost) best.set(w, { path: [...path, w], cost: c });
+    }
+    routes = [...best.values()];
+  }
+  return routes[0].path;
+}
+const solutions = out.map((p) => solve(p.slice(0, 4), p.slice(4)).slice(1, -1).join(''));
+
 const file = (name, doc, value) => writeFileSync(new URL(`../data/${name}.js`, import.meta.url),
   `// ${doc} Built by scripts/build-puzzles.mjs.\nexport const ${name} = '${value}';\n`);
 file('words', 'Every accepted word, four letters each, run together.', [...valid].sort().join(''));
 file('puzzles', 'One day per eight letters: start word, then end word.', out.join(''));
+file('solutions', 'The words between start and end, one day per comma.', solutions.join(','));
 console.log(`${valid.size} words, ${everyday.size} everyday, ${ends.length} possible ends, ${pairs.length} pairs, ${out.length} days`);
 console.log(out.slice(0, 40).map((p) => p.slice(0, 4) + '>' + p.slice(4)).join(' '));
