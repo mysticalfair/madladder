@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MadLadder</title>
+<meta name="claude:search" content="MadLadder, a daily word ladder puzzle game. Turn one four-letter word into another by changing one letter at a time, in 8 steps or fewer. One new ladder a day. A soft green page with a ladder standing on a hill between simple trees.">
+<meta name="description" content="A daily word ladder. Change one letter at a time and get to the bottom word in 8 steps.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E6EDD8">
+<meta property="og:title" content="MadLadder">
+<meta property="og:description" content="A daily word ladder. Change one letter at a time and get to the bottom word in 8 steps.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="help-button" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1 .8-1 1.6M12 16.6v.1"/></svg></button>
+  <h1><svg viewBox="0 0 18 24" aria-hidden="true"><path d="M3 2v20M15 2v20M3 7h12M3 12h12M3 17h12"/></svg>MadLadder</h1>
+  <button id="stats-button" aria-label="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20V10"/></svg></button>
+</header>
+
+<main>
+  <div class="sky">
+    <svg class="trees left" viewBox="0 0 1000 360" aria-hidden="true"></svg>
+    <svg class="trees right" viewBox="0 0 1000 360" aria-hidden="true"></svg>
+    <section id="help" hidden>
+      <h2>How to play</h2>
+      <p>Get from the top word to the bottom word in 8 steps or fewer.</p>
+      <p>Change one letter at a time. Every step has to be a real word.</p>
+      <p class="small">For example</p>
+      <div class="ladder" role="img" aria-label="MILD, then MILE, then MALE"></div>
+    </section>
+    <ol id="board" class="ladder" aria-label="Your ladder"></ol>
+  </div>
+  <div class="ground">
+    <div id="help-foot" hidden>
+      <p>One new ladder every day</p>
+      <button id="play" class="big">Play</button>
+    </div>
+    <div id="play-foot">
+      <p id="status" role="status"></p>
+      <p id="hint">Type a word and press Enter</p>
+      <div id="keys"></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="result" tabindex="-1" aria-labelledby="result-title">
+  <button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="result-title"></h2>
+  <div id="result-more">
+    <p>Next ladder in <span class="countdown"></span></p>
+    <button id="share" class="big">Share</button>
+  </div>
+</dialog>
+
+<dialog id="stats" tabindex="-1" aria-labelledby="stats-title">
+  <button class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="stats-title">Your stats</h2>
+  <dl></dl>
+</dialog>
+
+<noscript>MadLadder needs JavaScript to run.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

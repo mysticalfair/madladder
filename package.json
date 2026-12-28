@@ -1,0 +1,14 @@
+{
+  "name": "madladder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "puzzles": "node scripts/build-puzzles.mjs",
+    "test": "node --test",
+    "start": "npx serve ."
+  },
+  "devDependencies": {
+    "an-array-of-english-words": "^2.0.0",
+    "wordlist-english": "^1.2.1"
+  }
+}

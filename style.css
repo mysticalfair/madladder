@@ -1,0 +1,98 @@
+@font-face { font-family: 'DM Sans'; src: url('fonts/dm-sans.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --sky: #E6EDD8; --hill: #C6D8B2; --ink: #26392A; --rail: #4F6F4C; --rung: #B3C6A1; --card: #F8FBF1;
+  --key: clamp(38px, 6.2dvh, 52px);
+  --foot: calc(3 * var(--key) + 60px);
+  /* nine rows, the ladder's feet, the header and the foot always fit one screen */
+  --row: clamp(26px, calc((100dvh - 64px - var(--foot)) / 9.6), 56px);
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { height: 100%; background: var(--hill); -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; display: flex; flex-direction: column; background: var(--sky); color: var(--ink);
+  font: 16px/1.4 'DM Sans', system-ui, sans-serif; overflow-x: clip; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2 { font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+
+header { flex: none; height: 56px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; }
+header button { width: 44px; height: 44px; display: grid; place-items: center; }
+h1 { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+header svg { width: 24px; height: 24px; }
+h1 svg { width: 18px; stroke-width: 2; }
+
+main { overflow-x: clip; flex: 1; display: flex; flex-direction: column; }
+.sky { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-top: 8px; }
+.trees { position: absolute; bottom: -34px; height: calc(var(--row) * 6.4); aspect-ratio: 1000 / 360; stroke: none; pointer-events: none; }
+.trees.left { right: calc(50% + 97px); }
+.trees.right { left: calc(50% + 97px); }
+
+.ladder { position: relative; width: 198px; padding: 0 0 calc(var(--row) * .6); list-style: none;
+  border: solid var(--rail); border-width: 0 4px; border-radius: 2px; transform-origin: 50% 100%; }
+.ladder > * { height: var(--row); display: flex; align-items: flex-end; justify-content: center; border-bottom: 3px solid var(--rung);
+  font-size: calc(var(--row) * .54); line-height: 1.3; }
+.ladder > .filled { border-color: var(--rail); }
+.ladder > .current { border-color: var(--ink); }
+.ladder > .end { font-weight: 600; }
+.ladder span { width: 38px; text-align: center; }
+
+.ground { flex: none; position: relative; background: var(--hill); text-align: center; min-height: var(--foot);
+  padding: 4px 0 calc(8px + env(safe-area-inset-bottom)); }
+.ground::before { content: ''; position: absolute; z-index: 0; left: -8%; right: -8%; top: -16px; height: 64px; border-radius: 50%; background: var(--hill); }
+.ground > * { position: relative; }
+#status { font-weight: 500; line-height: 24px; padding: 4px 16px 8px; }
+#hint { display: none; }
+#keys div { display: flex; justify-content: center; }
+#keys button { flex: 0 1 37px; height: var(--key); font-size: 20px; font-weight: 500; border-radius: 8px; user-select: none; -webkit-user-select: none; }
+#keys .wide { flex-basis: 58px; font-size: 15px; }
+#keys button:active { background: rgb(38 57 42 / .14); }
+.done #keys { opacity: .35; pointer-events: none; }
+.big { width: 100%; height: 54px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 500; }
+
+#help { width: min(100%, 390px); padding: 0 32px; text-align: center; display: flex; flex-direction: column; align-items: center; margin: auto auto 0; }
+#help h2 { font-size: 30px; font-weight: 500; margin-bottom: 16px; }
+#help p { font-size: 17px; margin-bottom: 14px; }
+#help .small { font-size: 15px; font-weight: 500; }
+#help .ladder { margin-bottom: 0; }
+#help-foot { max-width: 390px; margin: auto; padding: 16px 24px; display: grid; gap: 14px; }
+
+dialog { margin: auto; width: min(310px, calc(100vw - 40px)); padding: 40px 24px 24px; border: 0; border-radius: 20px; background: var(--card); color: var(--ink); text-align: center; }
+dialog:focus-visible { outline: none; }
+dialog::backdrop { background: rgb(38 57 42 / .45); }
+dialog h2 { font-size: 36px; }
+dialog p { margin: 10px 0 24px; }
+.countdown { font-variant-numeric: tabular-nums; }
+.close { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; }
+.close svg { width: 20px; }
+.lost h2 { font-size: 28px; white-space: nowrap; padding: 12px 0 28px; }
+#stats h2 { font-size: 26px; }
+dl { display: flex; margin: 20px 0 12px; }
+dl div { flex: 1; display: flex; flex-direction: column-reverse; }
+dt { font-size: 14px; }
+dd { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.2; }
+
+/* a mouse and a real keyboard: no on-screen keys */
+@media (hover: hover) and (pointer: fine) and (min-width: 800px) {
+  :root { --foot: clamp(110px, 21dvh, 220px); --row: clamp(26px, calc((100dvh - 80px - var(--foot)) / 9.6), 64px); }
+  #keys { display: none; }
+  #hint { display: block; }
+  .done #hint { display: none; }
+  .ground { padding-top: clamp(4px, 2.5dvh, 28px); }
+  .ground::before { height: 90px; top: -20px; }
+  #status { font-size: 18px; padding-bottom: 2px; }
+}
+/* phone on its side: let it scroll rather than shrink to nothing */
+@media (max-height: 480px) { :root { --row: 34px; } }
+
+.shake { animation: shake .45s ease; }
+.wobble { animation: wobble .8s ease; }
+dialog.pop[open] { animation: pop .7s ease; }
+dialog.pop::backdrop { animation: fade .3s ease; }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+@keyframes wobble { 15% { transform: rotate(-3deg); } 35% { transform: rotate(2.6deg); } 55% { transform: rotate(-1.8deg); } 75% { transform: rotate(1deg); } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.7); } 45% { opacity: 1; transform: scale(1.05) rotate(-2deg); } 62% { transform: rotate(2deg); } 78% { transform: rotate(-1.2deg); } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; } }
