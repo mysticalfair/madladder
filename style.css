@@ -5,8 +5,8 @@
   --sky: #E6EDD8; --hill: #C6D8B2; --ink: #26392A; --rail: #4F6F4C; --rung: #B3C6A1; --card: #F8FBF1;
   --key: clamp(38px, 6.2dvh, 52px);
   --foot: calc(3 * var(--key) + 60px);
-  /* nine rows, the ladder's feet, the header and the foot always fit one screen */
-  --row: clamp(26px, calc((100dvh - 64px - var(--foot)) / 9.6), 56px);
+  /* eight rows, the ladder's feet, the header and the foot always fit one screen */
+  --row: clamp(26px, calc((100dvh - 64px - var(--foot)) / 8.6), 56px);
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -87,7 +87,7 @@ dd { margin: 0; font-size: 28px; font-weight: 500; line-height: 1.2; }
 
 /* a mouse and a real keyboard: no on-screen keys */
 @media (hover: hover) and (pointer: fine) and (min-width: 800px) {
-  :root { --foot: clamp(110px, 21dvh, 220px); --row: clamp(26px, calc((100dvh - 80px - var(--foot)) / 9.6), 64px); }
+  :root { --foot: clamp(110px, 21dvh, 220px); --row: clamp(26px, calc((100dvh - 80px - var(--foot)) / 8.6), 64px); }
   #keys { display: none; }
   #hint { display: block; }
   .done #hint { display: none; }

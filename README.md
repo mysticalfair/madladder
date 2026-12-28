@@ -1,6 +1,6 @@
 # MadLadder
 
-A daily word ladder. Turn the top word into the bottom word by changing one letter at a time, in 8 steps or fewer. Every step has to be a real word. There is one new ladder a day, the same for everyone.
+A daily word ladder. Turn the top word into the bottom word by changing one letter at a time, in 7 steps or fewer. Every step has to be a real word. There is one new ladder a day, the same for everyone.
 
 ## How it works
 
@@ -12,7 +12,7 @@ A daily word ladder. Turn the top word into the bottom word by changing one lett
 
 ## Visitor counts
 
-[GoatCounter](https://www.goatcounter.com) counts visits and these events, without cookies: `started`, `solved`, `solved-in-4` to `solved-in-8`, `out-of-steps`, `try-again` and `shared`. The words people type are not sent. To use your own account, change the address in the last script tag of `index.html`.
+[GoatCounter](https://www.goatcounter.com) counts visits and these events, without cookies: `started`, `solved`, `solved-in-4` to `solved-in-7`, `out-of-steps`, `try-again` and `shared`. The words people type are not sent. To use your own account, change the address in the last script tag of `index.html`.
 
 ## Files
 

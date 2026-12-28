@@ -3,7 +3,7 @@ import { words } from './data/words.js';
 import { puzzles } from './data/puzzles.js';
 import { solutions } from './data/solutions.js';
 
-export const MAX_STEPS = 8;
+export const MAX_STEPS = 7;
 const FIRST_DAY = Date.UTC(2026, 11, 27); // ladder number 1
 const COUNT = puzzles.length / 8;
 const between = solutions.split(',');
